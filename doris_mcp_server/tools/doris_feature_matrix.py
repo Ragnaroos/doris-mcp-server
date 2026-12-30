@@ -38,7 +38,11 @@ from .domain_models import (
     ReasonCode,
     UnavailableBehavior,
 )
-from .doris_version import DorisVersion, parse_doris_version_comment
+from .doris_version import (
+    VERSION_BUILD_SUFFIX_PATTERN,
+    DorisVersion,
+    parse_doris_version_comment,
+)
 
 PROJECT_MINIMUM_DORIS_VERSION = "2.0.0"
 PROJECT_SUPPORTED_RANGE = f">={PROJECT_MINIMUM_DORIS_VERSION}"
@@ -1001,9 +1005,7 @@ def _certification_comment_matches(
         (?:\s*,?\s*version)?
         (?:\s+{escaped_brand}-|\s*-\s*|\s+)
         {escaped_core}
-        (?:-(?:rc\d+|alpha\d*|beta\d*))?
-        (?:-[0-9a-f]{{7,40}})?
-        (?=\s|\(|,|$)
+        {VERSION_BUILD_SUFFIX_PATTERN}
         """,
         re.IGNORECASE | re.VERBOSE,
     )

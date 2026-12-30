@@ -72,6 +72,9 @@ under **Unreleased** until a new version is selected and published.
 
 ### Fixed
 
+- Recognize the `-release` suffix in Doris version comments during capability
+  detection and certification evidence validation. This fixes tools reporting
+  `DORIS_VERSION_UNKNOWN` on release builds such as Doris 4.1.5.
 - Raised the minimum versions required by the wheel and `requirements.txt`
   to MCP 2.2.0, aiohttp 3.14.4, PyJWT 2.15.0, sqlparse 0.6.0, and urllib3
   2.8.0. These constraints prevent pip from retaining older versions that

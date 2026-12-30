@@ -405,6 +405,34 @@ def test_certification_uses_three_part_core_for_rc_and_ga_builds() -> None:
     assert ga_report.evidence_ids == rc_report.evidence_ids
 
 
+def test_release_build_passes_the_table_size_version_check() -> None:
+    result = DORIS_FEATURE_MATRIX.evaluate(
+        domain="doris_catalog",
+        child_name="get_table_size",
+        versions=_vector("4.1.5-release-917b20be838"),
+    )
+    assert result.compatible is True
+    assert result.effective_version == "4.1.5"
+
+
+def test_release_build_evidence_requires_matching_brand_and_core() -> None:
+    payload = _certification_evidence("4.1.5").model_dump(mode="python")
+    payload["master_fe_version_comment"] = (
+        "Doris version doris-4.1.5-release-917b20be838 (Cloud Mode)"
+    )
+    payload["backend_version_comments"] = ("doris-4.1.5-release-917b20be838",)
+    assert PatchCertificationEvidence.model_validate(payload).version == "4.1.5"
+
+    for invalid in (
+        "enterprisedb-4.1.5-release-917b20be838",
+        "doris-4.1.4-release-917b20be838",
+        "doris-4.1.5-release-917b20be838-extra",
+    ):
+        payload["backend_version_comments"] = (invalid,)
+        with pytest.raises(ValidationError, match="Doris core version 4.1.5"):
+            PatchCertificationEvidence.model_validate(payload)
+
+
 def test_complete_real_host_evidence_certifies_its_three_part_patch() -> None:
     evidence = _certification_evidence()
     matrix = DorisPatchCertificationMatrix(

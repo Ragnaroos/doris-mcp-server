@@ -72,6 +72,22 @@ def test_version_probe_uses_version_comment() -> None:
             None,
             "4.1.3",
         ),
+        (
+            "doris version doris-4.1.5-release-917b20be838",
+            "4.1.5",
+            None,
+            "917b20be838",
+            None,
+            "4.1.5",
+        ),
+        (
+            "Apache Doris version 4.1.5-RELEASE (Cloud Mode)",
+            "4.1.5",
+            None,
+            None,
+            "cloud",
+            "4.1.5",
+        ),
     ],
 )
 def test_parse_supported_version_comments(
@@ -98,6 +114,7 @@ def test_parse_supported_version_comments(
     [
         "enterprisedb version 2.1.5",
         "enterprisedb-4.0.6-abc1234",
+        "enterprisedb-4.1.5-release-917b20be838",
     ],
 )
 def test_unregistered_brand_comments_fail_closed(comment: str) -> None:
@@ -114,6 +131,7 @@ def test_unregistered_brand_comments_fail_closed(comment: str) -> None:
         ("enterprisedb version 2.1.5", "2.1.5"),
         ("enterprisedb version enterprisedb-2.1.5-rc04", "2.1.5"),
         ("enterprisedb-4.0.6-abc1234", "4.0.6"),
+        ("enterprisedb-4.1.5-release-917b20be838", "4.1.5"),
     ],
 )
 def test_registered_brand_alias_comments_parse_three_part_version(
@@ -134,6 +152,7 @@ def test_registered_brand_alias_comments_parse_three_part_version(
     "comment",
     [
         "Doris version enterprisedb-4.0.5",
+        "Doris version enterprisedb-4.1.5-release-917b20be838",
         "enterprisedb version doris-4.0.5",
     ],
 )
@@ -214,6 +233,10 @@ def test_apache_doris_comments_carry_verified_brand(comment: str) -> None:
         "version 4.1.3",
         "Doris version unknown",
         "Doris version 4.1.3-preview1",
+        "doris-4.1.5-releasecandidate",
+        "doris-4.1.5-rc01-release",
+        "doris-4.1.5-release-invalid",
+        "doris-4.1.5-release-917b20be838-extra",
         "Doris version 4.1",
     ],
 )

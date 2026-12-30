@@ -35,6 +35,14 @@ DORIS_VERSION_COMMENT_QUERY = "SELECT @@version_comment;"
 _VERSION_COMMENT_COLUMN = "@@version_comment"
 _VERSION_COMMENT_MAX_BYTES = 4096
 
+# Runtime probes and certification evidence accept the same build suffixes.
+# A release build is stable, so only alpha, beta and RC populate prerelease.
+VERSION_BUILD_SUFFIX_PATTERN = (
+    r"(?:-(?:release|(?P<prerelease>rc\d+|alpha\d*|beta\d*)))?"
+    r"(?:-(?P<commit>[0-9a-f]{7,40}))?"
+    r"(?=\s|\(|,|$)"
+)
+
 _DEFAULT_BRAND = DEFAULT_VERSION_BRAND
 
 # Brand tokens whose version comments follow the Apache Doris three-part
@@ -58,9 +66,7 @@ def _compile_version_pattern(brands: tuple[str, ...]) -> re.Pattern[str]:
         (?:\s*,?\s*version)?
         (?:\s+(?P<version_brand>{prefix_alternatives})-|\s*-\s*|\s+)
         (?P<core>\d+\.\d+\.\d+)
-        (?:-(?P<prerelease>rc\d+|alpha\d*|beta\d*))?
-        (?:-(?P<commit>[0-9a-f]{{7,40}}))?
-        (?=\s|\(|,|$)
+        {VERSION_BUILD_SUFFIX_PATTERN}
         """,
         re.IGNORECASE | re.VERBOSE,
     )
